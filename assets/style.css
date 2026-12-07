@@ -1040,11 +1040,13 @@ body.list-mode .app { height: 100vh; height: 100dvh; overflow: hidden; }
 }
 .sale-hero h1 { font-size: 21px; font-weight: 700; margin: 9px 0 5px; letter-spacing: 0.5px; }
 .sale-hero p { font-size: 12px; opacity: 0.86; }
-.pimg .pick.sale {
-  top: auto; bottom: 8px; left: 8px;
+.sale-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 10px; font-weight: 600; line-height: 1.4;
+  padding: 2px 7px; border-radius: 6px;
   background: var(--brand); color: #fff;
-  box-shadow: 0 2px 8px rgba(192, 67, 42, 0.35);
-  max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .sale-tag {
   font-size: 11px; color: var(--brand-dark);

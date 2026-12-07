@@ -724,12 +724,12 @@
   function promoCard(it, p) {
     var tt = promoTags(it.tag);
     var img = p.images && p.images[0]
-      ? '<div class="pimg contain"><img src="' + S.escapeHtml(p.images[0]) + '" alt="' + S.escapeHtml(p.name) + '">' +
-        (tt.badge ? '<span class="pick sale">' + S.escapeHtml(tt.badge) + "</span>" : "") + "</div>"
+      ? '<div class="pimg contain"><img src="' + S.escapeHtml(p.images[0]) + '" alt="' + S.escapeHtml(p.name) + '"></div>'
       : placeholder(p, 40);
     return '<button class="pcard" data-act="product" data-id="' + S.escapeHtml(p.id) + '">' +
       img +
       '<div class="pbody">' +
+        (tt.badge ? '<span class="sale-badge">' + S.escapeHtml(tt.badge) + "</span>" : "") +
         '<div class="pname">' + S.escapeHtml(p.name) + "</div>" +
         (it.spec ? '<div class="pmeta">' + S.escapeHtml(it.spec) + "</div>" : "") +
         (tt.detail ? '<div class="sale-tag">' + S.escapeHtml(tt.detail) + "</div>" : "") +
