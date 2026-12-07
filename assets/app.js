@@ -26,7 +26,8 @@
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 10.5L12 3.2l8.5 7.3"/><path d="M5.6 9.4V20.8h12.8V9.4"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="1.8"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.8h2.9l1.4 3.9-2 1.4a12.4 12.4 0 005.9 5.9l1.4-2 3.9 1.4v2.9c0 1.2-1 2.1-2.2 2.1A16.7 16.7 0 014.5 6c0-1.2 1-2.2 2.1-2.2z"/></svg>',
-    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20.5 12.4c0 3.9-3.8 7.1-8.5 7.1-1 0-1.9-.1-2.7-.4L4.5 20.8l1.1-3.7A6.9 6.9 0 013.5 12.4C3.5 8.5 7.3 5.3 12 5.3s8.5 3.2 8.5 7.1z"/></svg>'
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20.5 12.4c0 3.9-3.8 7.1-8.5 7.1-1 0-1.9-.1-2.7-.4L4.5 20.8l1.1-3.7A6.9 6.9 0 013.5 12.4C3.5 8.5 7.3 5.3 12 5.3s8.5 3.2 8.5 7.1z"/></svg>',
+    sale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12.6 3.4H20v7.4l-8.6 8.6a1.8 1.8 0 01-2.5 0l-4.9-4.9a1.8 1.8 0 010-2.5z"/><circle cx="16.4" cy="7" r="1.3"/></svg>'
   };
 
   /* ---------------- 工具 ---------------- */
@@ -249,6 +250,7 @@
     tabbar.innerHTML = opts.tabs
       ? '<button class="tab ' + (opts.active === "home" ? "active" : "") + '" data-act="tab" data-to="#/home">' + I.home + "<span>首页</span></button>" +
         '<button class="tab ' + (opts.active === "list" ? "active" : "") + '" data-act="tab" data-to="#/list">' + I.grid + "<span>全部产品</span></button>" +
+        '<button class="tab ' + (opts.active === "sale" ? "active" : "") + '" data-act="tab" data-to="#/sale">' + I.sale + "<span>本月特惠</span></button>" +
         '<button class="tab ' + (opts.active === "contact" ? "active" : "") + '" data-act="tab" data-to="#/contact">' + I.chat + "<span>联系我们</span></button>"
       : "";
     document.body.style.paddingBottom = opts.tabs ? "58px" : "0";
@@ -690,6 +692,93 @@
     sheet.classList.remove("show");
   }
 
+  /* ---------------- 本月特惠 ---------------- */
+  var PROMO = (typeof window !== "undefined" && window.SEED_PROMO) || { items: [] };
+
+  function promoTags(t) {
+    var res = { badge: "", detail: "" };
+    if (!t) return res;
+    String(t).split("·").forEach(function (raw) {
+      var x = raw.trim();
+      if (!x) return;
+      if (/^买一送一/.test(x)) {
+        res.badge = res.badge || "买一送一";
+        if (x.indexOf("门店") >= 0) res.detail = res.detail || "特陈门店必须执行并回传照片";
+      } else if (x.indexOf("火锅主推") >= 0) {
+        res.badge = res.badge || "火锅主推";
+      } else if (x.indexOf("火锅节标配") >= 0) {
+        res.badge = res.badge || "火锅标配";
+      } else if (x.indexOf("惊爆价") >= 0) {
+        res.badge = res.badge || "惊爆价";
+      } else if (x.indexOf("元/") >= 0) {
+        res.badge = res.badge || x;
+      } else if (/^\d+(\.\d+)?$/.test(x)) {
+        res.badge = res.badge || "限时特价";
+      } else {
+        res.badge = res.badge || x.slice(0, 6);
+      }
+    });
+    return res;
+  }
+
+  function promoCard(it, p) {
+    var tt = promoTags(it.tag);
+    var img = p.images && p.images[0]
+      ? '<div class="pimg contain"><img src="' + S.escapeHtml(p.images[0]) + '" alt="' + S.escapeHtml(p.name) + '">' +
+        (tt.badge ? '<span class="pick sale">' + S.escapeHtml(tt.badge) + "</span>" : "") + "</div>"
+      : placeholder(p, 40);
+    return '<button class="pcard" data-act="product" data-id="' + S.escapeHtml(p.id) + '">' +
+      img +
+      '<div class="pbody">' +
+        '<div class="pname">' + S.escapeHtml(p.name) + "</div>" +
+        (it.spec ? '<div class="pmeta">' + S.escapeHtml(it.spec) + "</div>" : "") +
+        (tt.detail ? '<div class="sale-tag">' + S.escapeHtml(tt.detail) + "</div>" : "") +
+        '<div class="plink">查看详情 ›</div>' +
+      "</div></button>";
+  }
+
+  function renderSale() {
+    document.body.classList.remove("list-mode");
+    document.documentElement.classList.remove("list-mode");
+    setChrome({ title: PROMO.title || "本月特惠", tabs: true, active: "sale" });
+
+    var byId = {};
+    products.forEach(function (p) { byId[p.id] = p; });
+    var groups = [];
+    var index = {};
+    var total = 0;
+    (PROMO.items || []).forEach(function (it) {
+      var p = it.id ? byId[it.id] : null;
+      if (!p) return;
+      var b = p.brand || "其他";
+      if (!index[b]) {
+        index[b] = { brand: b, list: [] };
+        groups.push(index[b]);
+      }
+      index[b].list.push({ it: it, p: p });
+      total += 1;
+    });
+
+    var body = groups.map(function (g) {
+      return '<section class="section"><div class="section-head"><h2>' + S.escapeHtml(g.brand) +
+        "</h2><span class=\"more\" style=\"border:0;background:none\">" + g.list.length + " 款</span></div>" +
+        '<div class="product-grid">' + g.list.map(function (x) { return promoCard(x.it, x.p); }).join("") + "</div></section>";
+    }).join("");
+
+    view.innerHTML =
+      '<section class="sale-hero">' +
+        '<div class="sale-kicker">本月特惠</div>' +
+        "<h1>" + S.escapeHtml(PROMO.sub || "") + "</h1>" +
+        "<p>共 " + total + " 款活动商品 · 按品牌浏览</p>" +
+      "</section>" +
+      body +
+      '<section class="section" style="padding-bottom:26px">' +
+        '<div class="notice" style="margin-top:12px;background:#f3ece3;border-color:#e7dbcc;color:#7c6a58">' +
+        S.escapeHtml(PROMO.note || "") + "</div></section>";
+
+    window.scrollTo(0, 0);
+  }
+
   /* ---------------- 路由 ---------------- */
   function route() {
     var r = parseHash();
@@ -706,6 +795,10 @@
       state.brand = r.query.brand || "";
       state.newOnly = r.query.new === "1";
       renderList();
+      return;
+    }
+    if (r.path === "/sale") {
+      renderSale();
       return;
     }
     if (r.path === "/contact") {

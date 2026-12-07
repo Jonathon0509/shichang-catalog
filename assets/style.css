@@ -1014,3 +1014,41 @@ body.list-mode .app { height: 100vh; height: 100dvh; overflow: hidden; }
 
 .new-card:active { transform: scale(0.97); box-shadow: 0 0 0 2px rgba(47,125,79,.35) inset; }
 
+
+/* ---------- 本月特惠 ---------- */
+.sale-hero {
+  margin: 14px 14px 4px;
+  padding: 20px 18px 18px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #c0432a 0%, #a53520 55%, #7f2716 100%);
+  box-shadow: 0 10px 24px rgba(160, 50, 25, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+.sale-hero::after {
+  content: "";
+  position: absolute; right: -30px; top: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+}
+.sale-hero .sale-kicker {
+  display: inline-block;
+  font-size: 11px; letter-spacing: 3px;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.sale-hero h1 { font-size: 21px; font-weight: 700; margin: 9px 0 5px; letter-spacing: 0.5px; }
+.sale-hero p { font-size: 12px; opacity: 0.86; }
+.pimg .pick.sale {
+  top: auto; bottom: 8px; left: 8px;
+  background: var(--brand); color: #fff;
+  box-shadow: 0 2px 8px rgba(192, 67, 42, 0.35);
+  max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sale-tag {
+  font-size: 11px; color: var(--brand-dark);
+  background: #fdf1ec; border-radius: 6px;
+  padding: 3px 7px; align-self: flex-start;
+  line-height: 1.3;
+}
