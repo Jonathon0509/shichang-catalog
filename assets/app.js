@@ -19,6 +19,8 @@
   function isHiddenBrand(name) { return HIDDEN_BRANDS.indexOf((name || "").trim()) >= 0; }
 
   var state = { q: "", cat: "", brand: "", sort: "default", currentId: "", fromHash: "#/list", limit: 40, newOnly: false };
+  // 进详情前记下列表的滚动位置，返回时还原
+  var viewMemo = { path: "", key: "", limit: 40, paneTop: 0, winTop: 0 };
   var toastTimer = null;
 
   var I = {
@@ -75,6 +77,17 @@
       }
     });
     return parts.length ? "?" + parts.join("&") : "";
+  }
+
+  // 当前列表的“身份”：筛选条件一致才算同一屏，才还原滚动
+  function listKey() {
+    return queryString({
+      cat: state.cat || "",
+      brand: state.brand || "",
+      q: state.q || "",
+      sort: state.sort === "default" ? "" : state.sort,
+      new: state.newOnly ? 1 : ""
+    });
   }
 
   function phoneLink() {
@@ -338,7 +351,18 @@
         "本页仅用于产品展示，具体价格、库存与起订量请来电或留言咨询。</div>" +
       "</section>";
 
-    window.scrollTo(0, 0);
+    restoreWinScroll(viewMemo.path === "/home" ? viewMemo : null);
+  }
+
+  // 从详情返回首页/特惠这类整页滚动时用
+  function restoreWinScroll(memo) {
+    var y = memo ? memo.winTop : 0;
+    window.scrollTo(0, y);
+    if (!memo) return;
+    requestAnimationFrame(function () {
+      if (Math.abs((window.pageYOffset || 0) - y) > 2) window.scrollTo(0, y);
+    });
+    viewMemo = { path: "", key: "", limit: 40, paneTop: 0, winTop: 0 };
   }
 
   /* ---------------- 列表 ---------------- */
@@ -445,10 +469,24 @@
         "</section>" +
       "</div>";
 
+    // 从详情返回同一屏时，还原“加载更多”的条数与滚动位置
+    var restore = viewMemo.path === "/list" && viewMemo.key === listKey() ? viewMemo : null;
+    if (restore && restore.limit > state.limit) state.limit = restore.limit;
+
     refreshList();
-    window.scrollTo(0, 0);
+
     var mainPane = document.querySelector(".po-main");
-    if (mainPane) mainPane.scrollTop = 0;
+    if (mainPane) mainPane.scrollTop = restore ? restore.paneTop : 0;
+    window.scrollTo(0, restore ? restore.winTop : 0);
+    if (restore) {
+      // 图片懒加载后行高可能微调，下一帧再校一次
+      requestAnimationFrame(function () {
+        if (mainPane && Math.abs(mainPane.scrollTop - restore.paneTop) > 2) {
+          mainPane.scrollTop = restore.paneTop;
+        }
+      });
+      viewMemo = { path: "", key: "", limit: 40, paneTop: 0, winTop: 0 };
+    }
   }
 
   function refreshList() {
@@ -776,10 +814,8 @@
         '<div class="notice" style="margin-top:12px;background:#f3ece3;border-color:#e7dbcc;color:#7c6a58">' +
         S.escapeHtml(PROMO.note || "") + "</div></section>";
 
-    window.scrollTo(0, 0);
+    restoreWinScroll(viewMemo.path === "/sale" ? viewMemo : null);
   }
-
-  /* ---------------- 路由 ---------------- */
   function route() {
     var r = parseHash();
     products = S.getProducts().map(S.normalizeProduct).filter(function (p) { return !isHiddenBrand(p.brand); });
@@ -843,6 +879,15 @@
     }
     if (act === "product") {
       state.fromHash = location.hash || "#/list";
+      // 记录当前列表的筛选条件与滚动位置
+      var pane = document.querySelector(".po-main");
+      viewMemo = {
+        path: parseHash().path,
+        key: listKey(),
+        limit: state.limit,
+        paneTop: pane ? pane.scrollTop : 0,
+        winTop: window.pageYOffset || document.documentElement.scrollTop || 0
+      };
       go("#/detail/" + encodeURIComponent(el.getAttribute("data-id")));
       return;
     }
