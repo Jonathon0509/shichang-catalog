@@ -559,9 +559,14 @@
         '<span class="glyph">' + S.escapeHtml((p.name || "产").slice(0, 2)) + "</span>" +
         '<span class="cat-label">' + S.escapeHtml(p.category) + "</span></div>";
     }
-    var dots = (p.images && p.images.length > 1)
+    var multi = p.images && p.images.length > 1;
+    var arrows = multi
+      ? '<button class="carousel-arrow prev" type="button" data-dir="-1" aria-label="上一张">‹</button>' +
+        '<button class="carousel-arrow next" type="button" data-dir="1" aria-label="下一张">›</button>'
+      : "";
+    var dots = multi
       ? '<div class="dots">' + p.images.map(function (_, i) {
-          return '<span class="dot' + (i === 0 ? " active" : "") + '"></span>';
+          return '<span class="dot' + (i === 0 ? " active" : "") + '" data-i="' + i + '"></span>';
         }).join("") + "</div>"
       : "";
 
@@ -586,7 +591,7 @@
     }).slice(0, 10);
 
     view.innerHTML =
-      '<div class="detail-hero"><div class="carousel" id="carousel">' + slides + "</div>" + dots + "</div>" +
+      '<div class="detail-hero"><div class="carousel" id="carousel">' + slides + "</div>" + arrows + dots + "</div>" +
       '<div class="detail-main">' +
         '<h1 class="detail-title">' + S.escapeHtml(p.name) + "</h1>" +
         '<div class="detail-tags">' + (isNew(p.id) ? '<span class="tag hot">新品</span>' : "") + tagHtml + "</div>" +
@@ -613,15 +618,32 @@
       "</div>";
 
     var carousel = document.getElementById("carousel");
+    var dotsEl = document.querySelector(".dots");
     if (carousel && p.images && p.images.length > 1) {
-      carousel.addEventListener("scroll", function () {
+      var updateDots = function () {
         var idx = Math.round(carousel.scrollLeft / carousel.clientWidth);
-        var dotsEl = document.querySelector(".dots");
         if (!dotsEl) return;
         Array.prototype.forEach.call(dotsEl.children, function (d, i) {
           d.className = "dot" + (i === idx ? " active" : "");
         });
+      };
+      var goSlide = function (idx) {
+        var n = p.images.length;
+        idx = Math.max(0, Math.min(n - 1, idx));
+        carousel.scrollTo({ left: idx * carousel.clientWidth, behavior: "smooth" });
+      };
+      carousel.addEventListener("scroll", updateDots);
+      Array.prototype.forEach.call(document.querySelectorAll(".carousel-arrow"), function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = Math.round(carousel.scrollLeft / carousel.clientWidth);
+          goSlide(idx + Number(btn.getAttribute("data-dir")));
+        });
       });
+      if (dotsEl) {
+        Array.prototype.forEach.call(dotsEl.children, function (d, i) {
+          d.addEventListener("click", function () { goSlide(i); });
+        });
+      }
     }
     window.scrollTo(0, 0);
   }
