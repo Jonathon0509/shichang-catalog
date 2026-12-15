@@ -110,9 +110,13 @@
     var list = readJSON(KEYS.products, []);
     if (!Array.isArray(list)) return [];
     var imgMap = global.SEED_IMAGES || {};
+    var galMap = global.SEED_GALLERY || {};
     list.forEach(function (p) {
       if (p && (!p.images || !p.images.length) && imgMap[p.id]) {
         p.images = [imgMap[p.id]];
+      }
+      if (p && galMap[p.id] && galMap[p.id].length) {
+        p.images = galMap[p.id].slice();
       }
     });
     return list;
