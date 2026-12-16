@@ -520,6 +520,19 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
 }
 .carousel-arrow.prev { left: 10px; }
 .carousel-arrow.next { right: 10px; }
+.photo-slide { cursor: zoom-in; }
+body.photo-open { overflow: hidden; }
+.photo-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; }
+.photo-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.94); }
+.photo-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.photo-img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; }
+.photo-tool { position: absolute; top: 14px; right: 14px; display: flex; gap: 10px; z-index: 3; }
+.photo-btn { border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(255, 255, 255, 0.92); color: #222; font-size: 13px; line-height: 1; cursor: pointer; text-decoration: none; }
+.photo-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.34); color: #fff; font-size: 26px; line-height: 1; z-index: 3; cursor: pointer; }
+.photo-nav.prev { left: 12px; }
+.photo-nav.next { right: 12px; }
+.photo-count { position: absolute; top: 18px; left: 16px; color: #fff; font-size: 13px; z-index: 3; }
+.photo-tip { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: rgba(255, 255, 255, 0.78); font-size: 12px; z-index: 3; }
 
 .detail-main {
   position: relative;

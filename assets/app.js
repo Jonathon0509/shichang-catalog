@@ -19,6 +19,7 @@
   function isHiddenBrand(name) { return HIDDEN_BRANDS.indexOf((name || "").trim()) >= 0; }
 
   var state = { q: "", cat: "", brand: "", sort: "default", currentId: "", fromHash: "#/list", limit: 40, newOnly: false };
+  var photo = { urls: [], name: "", index: 0 };
   // 进详情前记下列表的滚动位置，返回时还原
   var viewMemo = { path: "", key: "", limit: 40, paneTop: 0, winTop: 0 };
   var toastTimer = null;
@@ -548,10 +549,11 @@
     }
     state.currentId = p.id;
 
+    photo = { urls: (p.images || []).slice(), name: p.name || "产品图片", index: 0 };
     var slides;
     if (p.images && p.images.length) {
-      slides = p.images.map(function (src) {
-        return '<div class="slide"><img src="' + S.escapeHtml(src) + '" alt="' + S.escapeHtml(p.name) + '"></div>';
+      slides = p.images.map(function (src, i) {
+        return '<div class="slide photo-slide" data-act="photo" data-index="' + i + '"><img src="' + S.escapeHtml(src) + '" alt="' + S.escapeHtml(p.name) + '"></div>';
       }).join("");
     } else {
       var c = S.paletteFor(p.category);
@@ -646,6 +648,53 @@
       }
     }
     window.scrollTo(0, 0);
+  }
+
+  /* ---------------- 图片预览 ---------------- */
+  function photoUrl(index) {
+    return photo.urls[index] ? new URL(photo.urls[index], location.href).href : "";
+  }
+
+  function photoFileName(index) {
+    var base = String(photo.name || "产品图片").replace(/[\\/:*?"<>|]/g, "_").slice(0, 40) || "产品图片";
+    return base + (photo.urls.length > 1 ? "_" + (index + 1) : "") + ".jpg";
+  }
+
+  function closePhoto() {
+    var overlay = document.querySelector(".photo-overlay");
+    if (overlay) overlay.remove();
+    document.body.classList.remove("photo-open");
+  }
+
+  function openPhoto(index) {
+    if (!photo.urls.length) return;
+    photo.index = Math.max(0, Math.min(photo.urls.length - 1, index));
+    closePhoto();
+
+    var url = photoUrl(photo.index);
+    var overlay = document.createElement("div");
+    overlay.className = "photo-overlay";
+    overlay.innerHTML =
+      '<div class="photo-backdrop" data-act="photo-close"></div>' +
+      '<div class="photo-stage">' +
+        '<img class="photo-img" src="' + S.escapeHtml(url) + '" alt="' + S.escapeHtml(photo.name) + '">' +
+        '<div class="photo-tool">' +
+          '<a class="photo-btn" href="' + S.escapeHtml(url) + '" download="' + S.escapeHtml(photoFileName(photo.index)) + '">保存图片</a>' +
+          '<button class="photo-btn" type="button" data-act="photo-close">关闭</button>' +
+        "</div>" +
+        (photo.urls.length > 1
+          ? '<button class="photo-nav prev" type="button" data-act="photo-prev" aria-label="上一张">‹</button>' +
+            '<button class="photo-nav next" type="button" data-act="photo-next" aria-label="下一张">›</button>' +
+            '<div class="photo-count">' + (photo.index + 1) + " / " + photo.urls.length + "</div>"
+          : "") +
+        '<div class="photo-tip">手机上可长按图片保存到相册</div>' +
+      "</div>";
+    document.body.appendChild(overlay);
+    document.body.classList.add("photo-open");
+  }
+
+  function movePhoto(delta) {
+    openPhoto(photo.index + delta);
   }
 
   /* ---------------- 联系我们 ---------------- */
@@ -952,6 +1001,22 @@
     }
     if (act === "inquire") {
       openInquiry(el.getAttribute("data-id"));
+      return;
+    }
+    if (act === "photo") {
+      openPhoto(Number(el.getAttribute("data-index") || 0));
+      return;
+    }
+    if (act === "photo-close") {
+      closePhoto();
+      return;
+    }
+    if (act === "photo-prev") {
+      movePhoto(-1);
+      return;
+    }
+    if (act === "photo-next") {
+      movePhoto(1);
       return;
     }
     if (act === "close-sheet") {
