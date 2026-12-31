@@ -109,6 +109,11 @@
   function getProducts() {
     var list = readJSON(KEYS.products, []);
     if (!Array.isArray(list)) return [];
+    var REMOVED_PRODUCT_IDS = { "p6938240502968": true };
+    if (list.some(function (p) { return p && REMOVED_PRODUCT_IDS[p.id]; })) {
+      list = list.filter(function (p) { return !(p && REMOVED_PRODUCT_IDS[p.id]); });
+      writeJSON(KEYS.products, list);
+    }
     var seedList = global.SEED_PRODUCTS || [];
     if (Array.isArray(seedList) && seedList.length) {
       var haveSeedIds = {};
