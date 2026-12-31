@@ -109,6 +109,14 @@
   function getProducts() {
     var list = readJSON(KEYS.products, []);
     if (!Array.isArray(list)) return [];
+    var seedList = global.SEED_PRODUCTS || [];
+    if (Array.isArray(seedList) && seedList.length) {
+      var haveSeedIds = {};
+      list.forEach(function (p) { if (p && p.id) haveSeedIds[p.id] = true; });
+      seedList.forEach(function (sp) {
+        if (sp && sp.id && !haveSeedIds[sp.id]) list.push(sp);
+      });
+    }
     var imgMap = global.SEED_IMAGES || {};
     var galMap = global.SEED_GALLERY || {};
     list.forEach(function (p) {
